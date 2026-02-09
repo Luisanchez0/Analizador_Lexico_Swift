@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Analizador Léxico - Swift</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            font-family: Consolas, monospace;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            resize: none;
+        }
+
+        button {
+            display: block;
+            margin: 15px auto;
+            padding: 10px 20px;
+            background: #4f46e5;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        table {
+            margin-top: 20px;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #e5e7eb;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Analizador Léxico (Swift)</h1>
+
+    <textarea id="input">
+let x = 10
+var y = 5
+
+if x > y {
+    print(x)
+} else {
+    print(y)
+}
+
+for i in 1...5 {
+    print(i)
+}
+
+func suma(a: Int, b: Int) -> Int {
+    return a + b
+}
+    </textarea>
+
+    <button onclick="analizar()">Analizar</button>
+
+    <h2>Tabla de Tokens</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Token</th>
+                <th>Lexema</th>
+            </tr>
+        </thead>
+        <tbody id="tablaTokens"></tbody>
+    </table>
+</div>
+
+<script>
+    // Palabras reservadas de Swift
+    const reservadasSwift = {
+        "if": "Reservada If",
+        "else": "Reservada Else",
+        "for": "Reservada For",
+        "while": "Reservada While",
+        "func": "Reservada Func",
+        "let": "Reservada Let",
+        "var": "Reservada Var",
+        "return": "Reservada Return",
+        "in": "Reservada In",
+        "print": "Reservada Print"
+    };
+
+    const operadores = {
+        "=": "Asignación",
+        "+": "Suma",
+        "-": "Resta",
+        "*": "Multiplicación",
+        "/": "División",
+        "(": "Paréntesis apertura",
+        ")": "Paréntesis cierre",
+        "{": "Llave apertura",
+        "}": "Llave cierre",
+        ">": "Mayor que",
+        "<": "Menor que",
+        ":": "Dos puntos"
+    };
+
+    function lexer(input) {
+        const tokens = [];
+        let i = 0;
+
+        while (i < input.length) {
+            let char = input[i];
+
+            if (char === " " || char === "\n" || char === "\t") {
+                i++;
+                continue;
+            }
+
+            // Identificadores o palabras reservadas
+            if (/[a-zA-Z]/.test(char)) {
+                let palabra = "";
+                while (i < input.length && /[a-zA-Z]/.test(input[i])) {
+                    palabra += input[i];
+                    i++;
+                }
+
+                if (reservadasSwift[palabra]) {
+                    tokens.push({ token: palabra, lexema: reservadasSwift[palabra] });
+                } else {
+                    tokens.push({ token: palabra, lexema: "Identificador" });
+                }
+                continue;
+            }
+
+            // Números
+            if (/[0-9]/.test(char)) {
+                let numero = "";
+                while (i < input.length && /[0-9]/.test(input[i])) {
+                    numero += input[i];
+                    i++;
+                }
+                tokens.push({ token: numero, lexema: "Número" });
+                continue;
+            }
+
+            // Operadores
+            if (operadores[char]) {
+                tokens.push({ token: char, lexema: operadores[char] });
+            }
+
+            i++;
+        }
+
+        return tokens;
+    }
+
+    function analizar() {
+        const input = document.getElementById("input").value;
+        const tablaTokens = document.getElementById("tablaTokens");
+        tablaTokens.innerHTML = "";
+
+        const tokens = lexer(input);
+
+        tokens.forEach(t => {
+            tablaTokens.innerHTML += `
+                <tr>
+                    <td>${t.token}</td>
+                    <td>${t.lexema}</td>
+                </tr>
+            `;
+        });
+    }
+</script>
+
+</body>
+</html>
